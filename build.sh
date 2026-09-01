@@ -15,13 +15,13 @@ fi
 if [ -n "${BUILD_TOOLS_VERSION:-}" ]; then
     BUILD_TOOLS_DIR="$SDK_DIR/build-tools/$BUILD_TOOLS_VERSION"
 else
-    BUILD_TOOLS_DIR=$(find "$SDK_DIR/build-tools" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1)
+    BUILD_TOOLS_DIR=$({ find "$SDK_DIR/build-tools" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1; } || true)
 fi
 
 if [ -n "${PLATFORM:-}" ]; then
     ANDROID_JAR="$SDK_DIR/platforms/$PLATFORM/android.jar"
 else
-    ANDROID_JAR="$(find "$SDK_DIR/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' 2>/dev/null | sort -V | tail -n 1)/android.jar"
+    ANDROID_JAR="$({ find "$SDK_DIR/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' 2>/dev/null | sort -V | tail -n 1; } || true)/android.jar"
 fi
 
 if [ -z "$BUILD_TOOLS_DIR" ] || [ ! -d "$BUILD_TOOLS_DIR" ] || [ ! -f "$ANDROID_JAR" ]; then

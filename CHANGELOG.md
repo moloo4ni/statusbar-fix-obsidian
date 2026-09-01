@@ -25,8 +25,9 @@ Cleanup release based on a full audit of the module against Android 15
   status bar and was racing treble_app every boot.
 - Removed `settings delete secure sysui_rounded_*` calls (these settings
   have no effect on Android 15).
-- `service.sh` now backs up the Phh Treble padding props on first boot;
-  a new `uninstall.sh` restores them when the module is removed.
+- `service.sh` now backs up the Phh Treble padding props on first boot
+  (to `/data/adb/statusbar-fix-obsidian/`, so the backup survives module
+  updates); a new `uninstall.sh` restores them when the module is removed.
 - Removed duplicated `values-port/` resource directories (byte-identical
   to `values/`).
 - Overlays are now signed with the AOSP platform testkey instead of a

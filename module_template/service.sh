@@ -1,5 +1,4 @@
 #!/system/bin/sh
-MODDIR=${0%/*}
 
 # Wait for boot to complete
 until [ "$(getprop sys.boot_completed)" = "1" ]; do
@@ -10,14 +9,22 @@ done
 # are cleared on every boot. The user's original values are backed up once
 # and restored by uninstall.sh when the module is removed.
 PROPS="persist.sys.phh.rounded_corners_padding persist.sys.phh.status_bar_padding_top persist.sys.phh.status_bar_padding_start persist.sys.phh.status_bar_padding_end"
-BACKUP="$MODDIR/phh_props.bak"
+
+# The backup lives outside the module directory: module updates replace
+# /data/adb/modules/<id> wholesale, which would destroy it.
+BACKUP_DIR="/data/adb/statusbar-fix-obsidian"
+BACKUP="$BACKUP_DIR/phh_props.bak"
+mkdir -p "$BACKUP_DIR"
 
 if [ ! -f "$BACKUP" ]; then
+    # Build in a temp file and mv into place so an interrupted boot can't
+    # freeze a partial backup as complete.
+    : > "$BACKUP.tmp"
     for p in $PROPS; do
         v=$(getprop "$p")
-        [ -n "$v" ] && echo "$p=$v" >> "$BACKUP"
+        [ -n "$v" ] && echo "$p=$v" >> "$BACKUP.tmp"
     done
-    touch "$BACKUP"
+    mv "$BACKUP.tmp" "$BACKUP"
 fi
 
 for p in $PROPS; do
