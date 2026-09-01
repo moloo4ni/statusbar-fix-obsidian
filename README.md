@@ -51,9 +51,20 @@ boot and restored on uninstall.
 ## Building from source
 
 Requirements: JDK 17+, `zip`, and an Android SDK tree containing
-`build-tools/` and `platforms/android-*/android.jar`. Standalone distro
-packages of aapt2/apksigner are not enough — the script needs the SDK
-directory layout.
+`build-tools/` and `platforms/android-*/android.jar`.
+
+On Arch Linux everything is available via pacman/AUR (installs into
+`/opt/android-sdk`, which build.sh finds automatically):
+
+```
+sudo pacman -S jdk17-openjdk zip
+paru -S android-sdk-build-tools android-platform
+./build.sh
+```
+
+On other distros, install the SDK components with Google's sdkmanager
+(standalone distro packages of aapt2/apksigner are not enough — the
+script needs the SDK directory layout):
 
 ```
 sdkmanager "build-tools;35.0.0" "platforms;android-35"

@@ -51,8 +51,20 @@ SystemUI менялись между версиями.
 ## Сборка из исходников
 
 Требуется: JDK 17+, `zip` и дерево Android SDK с каталогами `build-tools/`
-и `platforms/android-*/android.jar`. Отдельных дистрибутивных пакетов
-aapt2/apksigner недостаточно — скрипту нужна именно структура SDK.
+и `platforms/android-*/android.jar`.
+
+На Arch Linux всё ставится из pacman/AUR (пакеты ложатся в
+`/opt/android-sdk`, build.sh находит их автоматически):
+
+```
+sudo pacman -S jdk17-openjdk zip
+paru -S android-sdk-build-tools android-platform
+./build.sh
+```
+
+На других дистрибутивах — компоненты SDK через sdkmanager от Google
+(отдельных дистрибутивных пакетов aapt2/apksigner недостаточно — скрипту
+нужна именно структура SDK):
 
 ```
 sdkmanager "build-tools;35.0.0" "platforms;android-35"
