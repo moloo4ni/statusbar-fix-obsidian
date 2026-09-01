@@ -2,9 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.moloo4ni.statusbar.fix.obsidian.android">
     
-    <overlay 
+    <!-- priority must exceed TrebleDroid device overlays (up to 8998),
+         otherwise conflicting static GSI overlays win and cannot be
+         demoted at runtime (static overlays are immutable). -->
+    <overlay
         android:targetPackage="android"
-        android:priority="1"
+        android:priority="9999"
         android:isStatic="true" />
         
     <application android:hasCode="false" />

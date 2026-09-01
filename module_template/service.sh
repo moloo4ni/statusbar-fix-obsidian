@@ -1,28 +1,29 @@
 #!/system/bin/sh
+MODDIR=${0%/*}
+
 # Wait for boot to complete
-while [ "$(getprop sys.boot_completed)" != "1" ]; do
+until [ "$(getprop sys.boot_completed)" = "1" ]; do
     sleep 1
 done
 
-# 1. Clear conflicting treble_app system properties
-setprop persist.sys.phh.rounded_corners_padding ""
-setprop persist.sys.phh.status_bar_padding_top ""
-setprop persist.sys.phh.status_bar_padding_start ""
-setprop persist.sys.phh.status_bar_padding_end ""
+# Phh Treble runtime padding props override our static overlays, so they
+# are cleared on every boot. The user's original values are backed up once
+# and restored by uninstall.sh when the module is removed.
+PROPS="persist.sys.phh.rounded_corners_padding persist.sys.phh.status_bar_padding_top persist.sys.phh.status_bar_padding_start persist.sys.phh.status_bar_padding_end"
+BACKUP="$MODDIR/phh_props.bak"
 
-# 2. Reset dynamic secure settings that override static RROs
-settings delete secure sysui_rounded_content_padding || true
-settings delete secure sysui_rounded_size || true
+if [ ! -f "$BACKUP" ]; then
+    for p in $PROPS; do
+        v=$(getprop "$p")
+        [ -n "$v" ] && echo "$p=$v" >> "$BACKUP"
+    done
+    touch "$BACKUP"
+fi
 
-# 3. Automatically find and disable conflicting GSI/PHH/Treble overlays
-for overlay in $(cmd overlay list | grep -E '^\[x\]' | awk '{print $2}'); do
-    if echo "$overlay" | grep -qE "treble|phh"; then
-        if echo "$overlay" | grep -qE "systemui|statusbar|notch"; then
-            cmd overlay disable "$overlay" || true
-        fi
+for p in $PROPS; do
+    if command -v resetprop > /dev/null 2>&1; then
+        resetprop -p --delete "$p"
+    else
+        setprop "$p" ""
     fi
 done
-
-# 4. Force enable our custom overlays
-cmd overlay enable com.moloo4ni.statusbar.fix.obsidian.android || true
-cmd overlay enable com.moloo4ni.statusbar.fix.obsidian.systemui || true

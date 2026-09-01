@@ -1,153 +1,89 @@
-# Redmi Note 14 Pro 4G (obsidian) Status Bar & QS Height Fix
+# Redmi Note 14 Pro 4G (obsidian) — Status Bar & QS Height Fix
 
-[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[Русская версия](README.ru.md)
 
-[English](#english) | [Русский](#russian)
+A Magisk / KernelSU / APatch module that fixes the oversized status bar,
+Quick Settings header, and lock screen offsets on the Redmi Note 14 Pro 4G
+(codename `obsidian`) when running a GSI.
 
----
+Tested configuration:
 
-<a name="english"></a>
-## English
+- Device: Redmi Note 14 Pro 4G (obsidian)
+- GSI: LineageOS 22.x (Android 15) by MisterZtr (TrebleDroid-based)
+- Root: Magisk
 
-Magisk / KernelSU / APatch module that corrects the status bar height, lock screen layout, and Quick Settings (QS) offsets on the Redmi Note 14 Pro 4G (codename: obsidian) running LineageOS GSI or other Android 13+ GSIs.
+Other Android 15 GSIs may work but are untested. Older GSIs (Android 13/14)
+are not supported: SystemUI resource names changed between releases and this
+module targets the Android 15 layout.
 
-### Features
+## What it does
 
-- **Dual RRO overlays** -- independent resource overlays for Android Framework (`android`) and SystemUI (`com.android.systemui`).
-- **Notch killer** -- overrides the SVG display cutout path to empty, removing system-enforced minimum height constraints. Status bar and QS panel shrink to a clean 36 dp.
-- **AMOLED burn-in protection** -- enables native SystemUI pixel-shifting (`config_statusBarBurnInProtection`). Status bar icons (clock, battery, signals) shift slightly every 60 seconds.
-- **Priority overrides** -- uses `values-port` resource directories so the system prioritises these overrides over default GSI portrait values.
-- **GSI conflict resolution** -- the included `service.sh` automatically disables conflicting built-in GSI overlays and resets Phh Treble runtime properties on every boot.
+- Ships two resource overlays (RRO): one for the Android framework
+  (`android`), one for SystemUI (`com.android.systemui`).
+- Sets the status bar height to 36 dp (24 dp in landscape) and aligns the
+  Quick Settings header offsets to match.
+- Clears the display cutout definition so the system no longer enforces a
+  minimum status bar height around the punch-hole camera.
+- Clears the Phh Treble status bar padding properties on every boot, since
+  they would override the static overlays. Your original values are backed
+  up on first boot and restored when the module is uninstalled.
 
-### Installation
+## Warning: display cutout removal
 
-1. Download the latest zip from the [Releases](https://github.com/moloo4ni/statusbar-fix-obsidian/releases) page.
+The module empties `config_mainBuiltInDisplayCutout`, which means the system
+stops being aware of the punch-hole camera entirely. Fullscreen apps and
+videos may draw content under the camera hole. This is the trade-off that
+allows the smaller status bar; if that bothers you, this module is not for
+you.
+
+## Installation
+
+1. Download the latest zip from the Releases page.
 2. Flash it in Magisk, KernelSU, or APatch.
-3. Open **Phh Treble Settings** -> **Misc features** and reset these parameters to `-1` (or clear them):
-   - `Set rounded corners diameter`
-   - `Set forced/faked rounded corners diameter`
-   - `Set status bar top padding`
-   - `Set status bar start padding`
-   - `Set status bar end padding`
-4. Reboot.
+3. Reboot.
 
-### Building from source
+The module clears the Phh Treble status bar padding automatically. If you
+have previously set custom values in Phh Treble Settings → Misc features
+(rounded corners diameter, status bar paddings), they will be cleared on
+boot and restored on uninstall.
 
-`build.sh` auto-detects the Android SDK via `$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, or falls back to `/opt/android-sdk`. You can override it:
+## Building from source
 
-```bash
-SDK_DIR=~/Android/Sdk ./build.sh
+Requirements: JDK 17+, `zip`, and an Android SDK tree containing
+`build-tools/` and `platforms/android-*/android.jar`. Standalone distro
+packages of aapt2/apksigner are not enough — the script needs the SDK
+directory layout.
+
 ```
-
-The version is read from `module_template/module.prop`, so the output zip always matches the declared module version.
-
-#### Dependencies
-
-| Distro | Command |
-|--------|---------|
-| Arch Linux | `sudo pacman -S jdk-openjdk zip android-tools`<br>`yay -S android-sdk android-sdk-build-tools android-platform` |
-| Ubuntu / Debian | `sudo apt install openjdk-17-jdk zip apksigner zipalign aapt2` |
-| Fedora | `sudo dnf install java-17-openjdk-devel zip apksigner zipalign aapt2` |
-
-#### Compile
-
-```bash
-chmod +x build.sh
+sdkmanager "build-tools;35.0.0" "platforms;android-35"
 ./build.sh
 ```
 
-The flashable zip appears in `out/`.
-
-### Module structure
-
-```
-src/
-  android/res/        Framework RRO (dimens, cutout config)
-  systemui/res/       SystemUI RRO (dimens, burn-in config)
-module_template/
-  module.prop         Module metadata
-  service.sh          Boot-time conflict cleanup
-  system/product/overlay/   Compiled RRO APKs (populated by build.sh)
-```
-
-### CI/CD
-
-Pushing a `v*` tag triggers GitHub Actions, which builds the module and publishes a release with the zip attached.
-
-### License
-
-[GNU General Public License v3.0](LICENSE)
-
----
-
-<a name="russian"></a>
-## Русский
-
-Модуль для Magisk / KernelSU / APatch, исправляющий высоту строки состояния (status bar), отступы панели быстрых настроек (Quick Settings) и экрана блокировки на Redmi Note 14 Pro 4G (obsidian) под управлением LineageOS GSI или других Android 13+ GSI.
-
-### Возможности
-
-- **Два RRO-оверлея** -- независимое изменение ресурсов Android Framework (`android`) и SystemUI (`com.android.systemui`).
-- **Notch Killer** -- обнуляет SVG-путь выреза камеры, убирая системные ограничения минимальной высоты. Статусбар и шторка сжимаются до 36 dp.
-- **Защита AMOLED от выгорания** -- включает встроенный механизм pixel-shifting в SystemUI (`config_statusBarBurnInProtection`). Иконки (часы, сеть, батарея) незаметно смещаются каждые 60 секунд.
-- **Приоритет в портретной ориентации** -- ресурсы в `values-port` переопределяют стандартные GSI-значения в портретном режиме.
-- **Автоматическое разрешение конфликтов** -- скрипт `service.sh` отключает конфликтующие оверлеи GSI и сбрасывает runtime-свойства Phh Treble при каждой загрузке.
-
-### Установка
-
-1. Скачайте последний zip-архив из [Releases](https://github.com/moloo4ni/statusbar-fix-obsidian/releases).
-2. Установите через Magisk, KernelSU или APatch.
-3. Откройте **Phh Treble Settings** -> **Misc features** и сбросьте параметры (значение `-1` или очистить):
-   - `Set rounded corners diameter`
-   - `Set forced/faked rounded corners diameter`
-   - `Set status bar top padding`
-   - `Set status bar start padding`
-   - `Set status bar end padding`
-4. Перезагрузите устройство.
-
-### Сборка из исходников
-
-`build.sh` автоматически определяет Android SDK через `$ANDROID_HOME`, `$ANDROID_SDK_ROOT` или использует `/opt/android-sdk` по умолчанию. Можно явно указать путь:
-
-```bash
-SDK_DIR=~/Android/Sdk ./build.sh
-```
-
-Версия модуля читается из `module_template/module.prop` -- имя zip-архива всегда соответствует версии.
-
-#### Зависимости
-
-| Дистрибутив | Команда |
-|-------------|---------|
-| Arch Linux | `sudo pacman -S jdk-openjdk zip android-tools`<br>`yay -S android-sdk android-sdk-build-tools android-platform` |
-| Ubuntu / Debian | `sudo apt install openjdk-17-jdk zip apksigner zipalign aapt2` |
-| Fedora | `sudo dnf install java-17-openjdk-devel zip apksigner zipalign aapt2` |
-
-#### Компиляция
-
-```bash
-chmod +x build.sh
-./build.sh
-```
-
-Готовый zip-файл появится в папке `out/`.
-
-### Структура модуля
+The SDK is located via `$SDK_DIR`, `$ANDROID_HOME`, or `$ANDROID_SDK_ROOT`
+(in that order), falling back to `/opt/android-sdk`. Exact versions can be
+pinned with `BUILD_TOOLS_VERSION` and `PLATFORM`:
 
 ```
-src/
-  android/res/        RRO для фреймворка (dimens, конфиг выреза)
-  systemui/res/       RRO для SystemUI (dimens, защита экрана)
-module_template/
-  module.prop         Метаданные модуля
-  service.sh          Сброс конфликтов при загрузке
-  system/product/overlay/   Скомпилированные RRO-APK (создаются build.sh)
+SDK_DIR=~/Android/Sdk BUILD_TOOLS_VERSION=35.0.0 PLATFORM=android-35 ./build.sh
 ```
 
-### CI/CD
+The flashable zip appears in `out/`. Overlays are signed with the public
+AOSP platform testkey (`keys/`), so the certificate is identical across
+builds and releases.
 
-При пуше тега вида `v*` GitHub Actions автоматически собирает модуль и публикует релиз с zip-архивом.
+## Repository layout
 
-### Лицензия
+```
+src/android/res/       framework RRO (status bar heights, cutout config)
+src/systemui/res/      SystemUI RRO (QS header heights, paddings)
+module_template/       module skeleton (module.prop, service.sh, uninstall.sh)
+keys/                  AOSP platform testkey used for signing
+build.sh               builds both overlays and packages the module zip
+```
 
-[GNU General Public License v3.0](LICENSE)
+Pushing a `v*` tag triggers GitHub Actions, which builds the module with a
+pinned SDK and attaches the zip to a release.
+
+## License
+
+GPL-3.0 — see [LICENSE](LICENSE).
