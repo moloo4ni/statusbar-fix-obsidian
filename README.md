@@ -9,12 +9,13 @@ Quick Settings header, and lock screen offsets on the Redmi Note 14 Pro 4G
 Tested configuration:
 
 - Device: Redmi Note 14 Pro 4G (obsidian)
-- GSI: LineageOS 22.x (Android 15) by MisterZtr (TrebleDroid-based)
+- GSI: LineageOS 23.x (Android 16) by MisterZtr (TrebleDroid-based)
 - Root: Magisk
 
-Other Android 15 GSIs may work but are untested. Older GSIs (Android 13/14)
-are not supported: SystemUI resource names changed between releases and this
-module targets the Android 15 layout.
+Other Android 15/16 GSIs may work but are untested — every overridden
+resource has been verified to exist in both lineage-22.0 (Android 15) and
+lineage-23.0 (Android 16). Older GSIs (Android 13/14) are not supported:
+SystemUI resource names changed between releases.
 
 ## What it does
 

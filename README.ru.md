@@ -9,12 +9,13 @@
 Проверенная конфигурация:
 
 - Устройство: Redmi Note 14 Pro 4G (obsidian)
-- GSI: LineageOS 22.x (Android 15) от MisterZtr (на базе TrebleDroid)
+- GSI: LineageOS 23.x (Android 16) от MisterZtr (на базе TrebleDroid)
 - Root: Magisk
 
-Другие GSI на Android 15 могут работать, но не проверялись. GSI на
-Android 13/14 не поддерживаются: имена ресурсов SystemUI менялись между
-версиями, модуль рассчитан на структуру Android 15.
+Другие GSI на Android 15/16 могут работать, но не проверялись — каждый
+переопределяемый ресурс сверен с lineage-22.0 (Android 15) и lineage-23.0
+(Android 16). GSI на Android 13/14 не поддерживаются: имена ресурсов
+SystemUI менялись между версиями.
 
 ## Что делает модуль
 

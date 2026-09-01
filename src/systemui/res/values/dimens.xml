@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- SystemUI status bar / QS header heights.
-         Only resources that actually exist in Android 15 (lineage-22.0)
-         SystemUI are overridden here; stale pre-A15 names were removed. -->
+         Only resources verified to exist in Android 15/16 SystemUI
+         (lineage-22.0 and lineage-23.0) are overridden here;
+         stale pre-A15 names were removed. -->
     <dimen name="status_bar_header_height_keyguard">36dp</dimen>
     <dimen name="qs_header_system_icons_area_height">36dp</dimen>
     <dimen name="qs_panel_padding_top">36dp</dimen>
